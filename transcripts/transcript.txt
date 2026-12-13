@@ -1,0 +1,29 @@
+1. ok so this is a kind os sales CRM Backend..2 companies use it and share 1 db..We need to fix a few errors that have been reported ..keep going through instructions what i tell 
+Read app.py and give me a short overview: the endpoints, the data model, how tenant isolation works, and anything that looks risky. Don't change any code yet.
+
+2. Ticket no 4127: a rep scheduled a follow-up for 9:00 AM and the agent called at 2:30 PM, and every follow-up is off by the same amount... Trace the follow-up's time from the request, through storage, to GET endpoint of  /followups/due. Where could a constant offset come from? Don't fix yet.
+
+3. Write a test that creates a follow-up for a specific time and checks that /followups/due returns it at the right moment. Run it and show me it fails before the fix.
+
+4. ok now can u fix it and after it does it change how the rows stored in db are read?Suppose there is some client and he sends without any timezone? what happens then?
+
+5. Now lets get to Ticket no 4131 GET api of /leads?q=O'Brien returns a 500..Show me the code that builds the search query and explain exactly why the apostrophe breaks it.
+so is it just a crash or some security vulnerability also?Can some tenant read other's data also with that param?Fix the root cause properly rather than just escaping the quote. Add tests for O'Brien, D'Souza and ' OR '1'='1.
+Are there other places in app.py that build SQL the same way?
+
+6. now lets do ticket 4140 pagination ---
+Ticket np 4140: with page_size=10, the last lead on page 1 shows up again as the first lead on page 2, and the pages are the wrong length. Show me the pagination math and walk through pages 1 and 2 with real numbers.
+Is the ordering stable or nott? If two leads have the same sort value, can a record move between pages?
+
+7. no need leave cursor paging for now..noww lets move to duplicate whatsapp and 2 reps on 1 lead..so The agent retries any call that times out by sending the same request again. Walk through the WhatsApp send endpoint: if the first request succeeded but its response timed out, what happens on the retry?
+
+8.tell some of the possible fixes that will make retry safe and explain trade offs also?
+
+9. yes go with option 2 for messages and also like - Several agent workers run in parallel. Look at how a lead gets claimed or assigned. Can two workers or reps both succeed? Show me the exact order of events that causes it.
+
+
+10. Check GET /leads/{lead_id}/notes for tenant isolation. Can tenant 1 read notes on tenant 2's leads? Add a test that proves it, then fix it.
+
+11. Two reps claiming the same unowned lead at the same moment can both get 200. Make claim_lead atomic so only one wins and the other gets a 409, and add a concurrent test.
+
+12. Nothing ever will mark a follow-up as done, and the agent pollsss every minute with several workers. What willhappen to a  follow-up that is due across polls? Fix it or explain why shud we leave it.??
